@@ -1,0 +1,74 @@
+Subject: [PATCH] MiuiCamera: Keep standard recording without the HyperOS audio extension
+
+diff --git a/smali/com/android/camera/module/video/AiAudioController.smali b/smali/com/android/camera/module/video/AiAudioController.smali
+index c0a4026..df9364d 100644
+--- a/smali/com/android/camera/module/video/AiAudioController.smali
++++ b/smali/com/android/camera/module/video/AiAudioController.smali
+@@ -341,25 +341,6 @@
+
+     iput-object v4, v3, LP1/a;->a:Landroid/media/AudioParaManger;
+
+-    invoke-static {}, LP1/a;->b()Z
+-
+-    move-result v4
+-
+-    if-nez v4, :cond_1
+-
+-    invoke-static {}, Lt7/a;->f()Z
+-
+-    move-result v4
+-
+-    if-eqz v4, :cond_2
+-
+-    :cond_1
+-    new-instance v4, Landroid/media/AudioParaManger;
+-
+-    invoke-direct {v4, v1, v2}, Landroid/media/AudioParaManger;-><init>(Landroid/media/MediaRecorder;Landroid/content/Context;)V
+-
+-    iput-object v4, v3, LP1/a;->a:Landroid/media/AudioParaManger;
+-
+     :cond_2
+     iput-object v3, v0, Lcom/android/camera/module/video/AiAudioController;->b:LP1/a;
+
+@@ -380,25 +361,6 @@
+
+     iput-object v4, v3, LP1/a;->a:Landroid/media/AudioParaManger;
+
+-    invoke-static {}, LP1/a;->b()Z
+-
+-    move-result v1
+-
+-    if-nez v1, :cond_4
+-
+-    invoke-static {}, Lt7/a;->f()Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_5
+-
+-    :cond_4
+-    new-instance v1, Landroid/media/AudioParaManger;
+-
+-    invoke-direct {v1, v4, v2}, Landroid/media/AudioParaManger;-><init>(Landroid/media/AudioRecord;Landroid/content/Context;)V
+-
+-    iput-object v1, v3, LP1/a;->a:Landroid/media/AudioParaManger;
+-
+     :cond_5
+     iput-object v3, v0, Lcom/android/camera/module/video/AiAudioController;->b:LP1/a;
+
+diff --git a/smali_classes11/Jr/k.smali b/smali_classes11/Jr/k.smali
+index b471445..37a096b 100644
+--- a/smali_classes11/Jr/k.smali
++++ b/smali_classes11/Jr/k.smali
+@@ -115,9 +115,7 @@
+
+     iput-object v1, v0, LJr/i;->w:LJr/p$b;
+
+-    new-instance v0, LJr/k$a;
+-
+-    invoke-direct {v0, p0}, LJr/k$a;-><init>(LJr/k;)V
++    const/4 v0, 0x0
+
+     iput-object v0, p0, LJr/k;->r:LJr/k$a;
+
+--

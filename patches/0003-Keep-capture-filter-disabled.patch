@@ -1,0 +1,47 @@
+Subject: [PATCH] MiuiCamera: Keep the Dash capture filter disabled in both vendor paths
+
+diff --git a/smali/H4/P.smali b/smali/H4/P.smali
+index 746538f..0c15d8d 100644
+--- a/smali/H4/P.smali
++++ b/smali/H4/P.smali
+@@ -57,6 +57,9 @@
+     :cond_0
+     new-instance v0, Ljava/lang/StringBuilder;
+
++    # Stay on the capture path without the vendor filter plugin.
++    const/4 v1, 0x0
++
+     const-string v2, "applyCaptureFilterEnable  = "
+
+     invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+diff --git a/smali_classes9/com/xiaomi/camera/mivi/filter/MIVIRenderTag.smali b/smali_classes9/com/xiaomi/camera/mivi/filter/MIVIRenderTag.smali
+index 874655a..1c37654 100644
+--- a/smali_classes9/com/xiaomi/camera/mivi/filter/MIVIRenderTag.smali
++++ b/smali_classes9/com/xiaomi/camera/mivi/filter/MIVIRenderTag.smali
+@@ -1328,7 +1328,7 @@
+     invoke-virtual {v0, v6, v3}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+     :cond_1
+-    iget v3, p0, Lcom/xiaomi/camera/mivi/filter/MIVIRenderTag;->mGeneralFilterId:I
++    const/4 v3, 0x0
+
+     invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+@@ -1841,11 +1841,15 @@
+     :cond_10
+     const-string v3, "filterScript"
+
++    const-string v1, ""
++
+     invoke-virtual {v0, v3, v1}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+     const-string v1, "lutNames"
+
+-    iget-object v3, p0, Lcom/xiaomi/camera/mivi/filter/MIVIRenderTag;->mLutNames:Ljava/util/ArrayList;
++    new-instance v3, Ljava/util/ArrayList;
++
++    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+
+     invoke-virtual {v0, v1, v3}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+--

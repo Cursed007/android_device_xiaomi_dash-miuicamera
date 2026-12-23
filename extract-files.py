@@ -4,6 +4,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+from pathlib import Path
+from shutil import copyfile
+from zipfile import ZipFile
+
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -23,6 +27,28 @@ namespace_imports = [
     'vendor/xiaomi/dash'
 ]
 
+
+def patch_camera(ctx, file, file_path, *args, tmp_dir=None, **kwargs):
+    patched = Path(tmp_dir) / 'MiuiCamera.apk'
+    copyfile(file_path, patched)
+    blob_fixup().apktool_patch('patches').run(ctx, file, str(patched))
+
+    # Apktool materializes res/ even with --no-res. On case-insensitive
+    # filesystems some OS4 names collide. Keep the stock resource table valid.
+    with ZipFile(file_path) as stock, ZipFile(patched, 'a') as output:
+        names = set(output.namelist())
+        for entry in stock.infolist():
+            name = entry.filename
+            if not name.startswith('res/'):
+                continue
+            if name not in names:
+                output.writestr(entry, stock.read(name))
+            elif output.getinfo(name).CRC != entry.CRC:
+                raise ValueError(f'Unexpected resource change: {name}')
+
+    copyfile(patched, file_path)
+
+
 def lib_fixup_system_ext_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}-{partition}' if partition == 'system_ext' else None
 
@@ -35,23 +61,12 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
-      'system_ext/lib64/libcamera_algoup_jni.xiaomi.so': blob_fixup()
-        .add_needed('libgui_shim_miuicamera.so')
-        .sig_replace('08 AD 40 F9', '08 A9 40 F9'),
-    (
-        'system_ext/lib64/libcamera_mianode_jni.xiaomi.so',
-        'system_ext/lib64/libcamera_ispinterface_jni.xiaomi.so'
-    ): blob_fixup()
-        .add_needed('libgui_shim_miuicamera.so'),
-    # isphal NDK stub was built against graphics.common V6 while the platform
-    # (libgui chain) uses V7; a vendor module linking both fails Soong with
-    # "depends on multiple versions of the same aidl_interface". Same-length
-    # V6->V7 swap, so the generated prebuilt module lands on V7 only.
-    # Requires re-running extract-files.py + setup-makefiles.py to take effect.
-    'system_ext/lib64/vendor.mediatek.hardware.camera.isphal-V1-ndk.so': blob_fixup()
-        .replace_needed('android.hardware.graphics.common-V6-ndk.so', 'android.hardware.graphics.common-V7-ndk.so'),
+    # Keep the existing AOSP getANativeWindow vtable adjustment scoped to
+    # the call sequence in the Global 4.0.2.0 camera library.
+    'system_ext/lib64/libcamera_algoup_jni.xiaomi.so': blob_fixup()
+        .sig_replace('08 AD 40 F9 E5 03 1F 2A 00 01 3F D6', '08 A9 40 F9'),
     'system/priv-app/MiuiCamera/MiuiCamera.apk': blob_fixup()
-        .apktool_patch('patches'),
+        .call(patch_camera),
 }  # fmt: skip
 
 module = ExtractUtilsModule(

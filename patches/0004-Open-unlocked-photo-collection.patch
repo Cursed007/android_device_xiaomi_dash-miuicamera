@@ -1,0 +1,79 @@
+Subject: [PATCH] MiuiCamera: Use the Android gallery for an unlocked empty thumbnail
+
+diff --git a/smali/com/android/camera/Camera.smali b/smali/com/android/camera/Camera.smali
+index 5f1f6dd..f1dbc07 100644
+--- a/smali/com/android/camera/Camera.smali
++++ b/smali/com/android/camera/Camera.smali
+@@ -7036,7 +7036,21 @@
+
+     const-string v1, "gotoGallery: no gallery"
+
+-    const-string v2, "com.miui.gallery"
++    const-class v2, Landroid/app/KeyguardManager;
++
++    invoke-virtual {v8, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Landroid/app/KeyguardManager;
++
++    if-eqz v2, :cond_17
++
++    invoke-virtual {v2}, Landroid/app/KeyguardManager;->isKeyguardLocked()Z
++
++    move-result v2
++
++    if-nez v2, :cond_17
+
+     if-eqz v0, :cond_15
+
+@@ -7047,7 +7061,7 @@
+     if-nez v0, :cond_17
+
+     :try_start_9
+-    const-string v0, "gotoGallery: com.miui.gallery.action.VIEW_EMPTY_PHOTO"
++    const-string v0, "gotoGallery: open photo collection"
+     :try_end_9
+     .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_9} :catch_6
+
+@@ -7063,21 +7077,11 @@
+
+     new-instance v0, Landroid/content/Intent;
+
+-    const-string v3, "com.miui.gallery.action.VIEW_EMPTY_PHOTO"
+-
+-    invoke-direct {v0, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0, v2}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
+-
+-    const-string v2, "from_MiuiCamera"
+-
+-    const/4 v3, 0x1
+-
+-    invoke-virtual {v0, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
++    const-string v3, "android.intent.action.VIEW"
+
+-    const-string/jumbo v2, "skip_interception"
++    sget-object v2, Landroid/provider/MediaStore$Images$Media;->EXTERNAL_CONTENT_URI:Landroid/net/Uri;
+
+-    invoke-virtual {v0, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
++    invoke-direct {v0, v3, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+
+     invoke-virtual {v8, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+     :try_end_b
+@@ -7114,11 +7118,11 @@
+     :try_start_c
+     new-instance v0, Landroid/content/Intent;
+
+-    const-string v3, "android.intent.action.MAIN"
++    const-string v3, "android.intent.action.VIEW"
+
+-    invoke-direct {v0, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
++    sget-object v2, Landroid/provider/MediaStore$Images$Media;->EXTERNAL_CONTENT_URI:Landroid/net/Uri;
+
+-    invoke-virtual {v0, v2}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
++    invoke-direct {v0, v3, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+
+     if-nez p2, :cond_16
+
+--

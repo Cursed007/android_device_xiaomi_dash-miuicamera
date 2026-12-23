@@ -14,5 +14,8 @@
       <permission name="android.permission.TURN_SCREEN_ON" />
       <permission name="android.permission.SUBSCRIBE_TO_KEYGUARD_LOCKED_STATE" />
       <permission name="android.permission.READ_PHONE_STATE" />
+      <!-- Keep the 6.7 upgrade within the camera's previous privileged grants. -->
+      <deny-permission name="android.permission.SCHEDULE_EXACT_ALARM" />
+      <deny-permission name="android.permission.START_TASKS_FROM_RECENTS" />
    </privapp-permissions>
 </permissions>

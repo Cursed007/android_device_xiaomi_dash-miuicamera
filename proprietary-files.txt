@@ -1,4 +1,4 @@
-# All unpinned blobs below are extracted from dash OS3.0.304.0.WPLMIXM
+# All unpinned blobs below are extracted from dash OS4.0.2.0.XPLMIXM
 
 product/priv-app/MiuiCamera/MiuiCamera.apk:system/priv-app/MiuiCamera/MiuiCamera.apk;OVERRIDES=Aperture
 system_ext/lib64/libcamera_algoup_jni.xiaomi.so
